@@ -61,8 +61,8 @@ class RussianJFT extends JFT
             $result['quote'] = trim($quoteNodes->item(0)->textContent);
         }
 
-        // Extract source - it has text-secondary-blue but NOT whitespace-nowrap
-        $sourceNodes = $xpath->query('//div[contains(@class, "text-secondary-blue") and contains(@class, "min-w-0") and contains(@class, "break-words")]');
+        // Extract source - the only text-secondary-blue div that is not the date
+        $sourceNodes = $xpath->query('//div[contains(@class, "text-secondary-blue") and not(@data-qa)]');
         if ($sourceNodes->length > 0) {
             $result['source'] = trim($sourceNodes->item(0)->textContent);
         }

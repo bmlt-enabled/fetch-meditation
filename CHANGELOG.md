@@ -1,3 +1,9 @@
+## 1.3.10  (December 13, 2026)
+* Fix Swedish JFT, which came back empty after nasverige.org changed its page layout.
+* Fix Japanese JFT PHP warning and deprecation from the removed copyright line, and read the "今日だけ" paragraph as the thought.
+* Fix German JFT gluing words together across line breaks.
+* Fix Russian JFT missing quote source after a na-russia.org class rename.
+
 ## 1.3.9  (October 27, 2026)
 * Update Danish link.
 

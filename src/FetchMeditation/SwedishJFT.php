@@ -27,39 +27,35 @@ class SwedishJFT extends JFT
             'copyright' => 'Copyright (c) ' . date("Y") . ', NA World Services, Inc. All Rights Reserved',
         ];
 
-        // Extract the date
-        $dateElement = $xpath->query('//div[@class="border-bottom mb-4"]/p[@class="h3"]');
-        if ($dateElement->length > 0) {
-            $result['date'] = trim($dateElement->item(0)->textContent);
-        }
+        $reading = $xpath->query('//article[contains(@class, "na-daily-reading")]')->item(0);
+        if ($reading !== null) {
+            $text = function (string $query) use ($xpath, $reading): string {
+                $node = $xpath->query($query, $reading)->item(0);
+                return $node !== null ? self::cleanText($node->textContent) : '';
+            };
 
-        // Extract the title
-        $dateElement = $xpath->query('//div[@class="border-bottom mb-4"]/h2');
-        if ($dateElement->length > 0) {
-            $result['title'] = trim($dateElement->item(0)->textContent);
-        }
+            $result['date'] = $text('.//*[contains(@class, "na-daily-date")]');
+            $result['title'] = $text('.//header//h2');
+            $result['quote'] = $text('.//blockquote[contains(@class, "na-daily-quote")]/p');
+            $result['source'] = $text('.//blockquote[contains(@class, "na-daily-quote")]/footer');
 
-        // Extract the quote and source
-        $quoteElement = $xpath->query('//p[@class="bg-lightBlue p-4 preamble"]');
-        if ($quoteElement->length > 0) {
-            $result['quote'] = $quoteElement->item(0)->textContent;
-            $result['quote'] = preg_replace('/\s+/', ' ', $result['quote']);
-            $quoteParts = explode('/', $result['quote']);
-            $result['quote'] = trim($quoteParts[0]);
-            $result['source'] = trim(end($quoteParts));
-        }
+            $copyright = $text('.//*[contains(@class, "na-daily-copyright")]');
+            if ($copyright !== '') {
+                $result['copyright'] = $copyright;
+            }
 
-        // Extract the thought
-        $thoughtElement = $xpath->query('//div[@class="col-12 col-md-8 col-lg-6 pt-5"]/p[2]');
-        if ($thoughtElement->length > 0) {
-            $result['thought'] = trim($thoughtElement->item(0)->textContent);
-        }
-
-        // Extract the content
-        $resultElement = $xpath->query('//div[@class="col-12 col-md-8 col-lg-6 pt-5"]/p[1]');
-        if ($thoughtElement->length > 0) {
-            $items = explode("\n", trim($resultElement->item(0)->textContent));
-            $result['content'] = array_filter($items, 'strlen');
+            // The body is plain paragraphs; the last one starts with a bold "Bara för idag:".
+            foreach ($xpath->query('.//div[contains(@class, "na-daily-body")]/p', $reading) as $p) {
+                $paragraph = self::cleanText($p->textContent);
+                if ($paragraph === '') {
+                    continue;
+                }
+                if ($xpath->query('./strong', $p)->length > 0) {
+                    $result['thought'] = $paragraph;
+                } else {
+                    $result['content'][] = $paragraph;
+                }
+            }
         }
 
         return new JFTEntry(
@@ -72,5 +68,10 @@ class SwedishJFT extends JFT
             $result['thought'],
             $result['copyright']
         );
+    }
+
+    private static function cleanText(string $text): string
+    {
+        return trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $text));
     }
 }

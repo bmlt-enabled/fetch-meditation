@@ -34,14 +34,14 @@ class GermanJFT extends JFT
                         // Check if the child node is a <p> element
                         if ($contentNode->nodeName === 'p') {
                             // Add the <p> element's content to the sub-array
-                            $contentArray[] = str_replace("\n", "", trim($contentNode->nodeValue));
+                            $contentArray[] = self::cleanText($contentNode->nodeValue);
                         }
                     }
                     // Add the sub-array to the main array with "meditation-content" as the key
                     $elements[$id] = $contentArray;
                 } else {
                     // Add other elements to the array with their IDs as keys
-                    $elements[$id] = str_replace("\n", "", $node->nodeValue);
+                    $elements[$id] = self::cleanText($node->nodeValue);
                 }
             }
         }
@@ -58,5 +58,14 @@ class GermanJFT extends JFT
             $elements['meditation-thought'],
             $elements['copyright']
         );
+    }
+
+    /**
+     * The source wraps its text with hard line breaks mid-sentence; collapse
+     * every run of whitespace to a single space so words stay separated.
+     */
+    private static function cleanText(string $text): string
+    {
+        return trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $text));
     }
 }

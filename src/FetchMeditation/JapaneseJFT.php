@@ -47,19 +47,16 @@ class JapaneseJFT extends JFT
             $result['source'] = trim($p1Element->textContent);
         }
 
-        $pTags = $doc->getElementsByTagName('p');
-        $pTagCount = $pTags->length;
-
-        // Extract the thought
-        if ($pTagCount >= 2) {
-            $thoughtPTag = $pTags->item($pTagCount - 2); // Get the second to last <p> tag
-            $result['thought'] = trim($thoughtPTag->textContent);
+        // Extract the thought: the paragraph that starts with a bold "今日だけ："
+        $thoughtElement = $xpath->query('//p[b[starts-with(normalize-space(.), "今日だけ")]]')->item(0);
+        if ($thoughtElement !== null) {
+            $result['thought'] = trim(preg_replace('/\s+/u', ' ', $thoughtElement->textContent));
         }
 
-        // Extract the copyright
-        $centerTags = $doc->getElementsByTagName('center');
-        if ($centerTags->length >= 0) {
-            $result['copyright'] = trim($centerTags->item(0)->textContent);
+        // Extract the copyright, when the page has one
+        $centerElement = $doc->getElementsByTagName('center')->item(0);
+        if ($centerElement !== null) {
+            $result['copyright'] = trim($centerElement->textContent);
         }
 
         // Extract the content
