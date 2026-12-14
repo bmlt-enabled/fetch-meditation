@@ -1,3 +1,6 @@
+## 1.3.11  (December 13, 2026)
+* Add optional timeZone setting for French JFT.
+
 ## 1.3.10  (December 13, 2026)
 * Fix Swedish JFT, which came back empty after nasverige.org changed its page layout.
 * Fix Japanese JFT PHP warning and deprecation from the removed copyright line, and read the "今日だけ" paragraph as the thought.

@@ -6,9 +6,15 @@ use FetchMeditation\Utilities\HttpUtility;
 
 class FrenchJFT extends JFT
 {
+    const URL = 'https://jpa.narcotiquesanonymes.org/';
+
+    const DEFAULT_TIME_ZONE = 'Europe/Paris';
+
     public function fetch(): JFTEntry
     {
-        $data = HttpUtility::httpGet('https://jpa.narcotiquesanonymes.org/');
+        // The source serves any day's reading through its `date` parameter, so we
+        // ask for today's date in the configured time zone (France time by default).
+        $data = $this->fetchFromUrl(self::URL, ['date' => $this->getDate()]);
         $doc = new \DOMDocument();
         libxml_use_internal_errors(true);
         $doc->loadHTML('<?xml encoding="UTF-8">' . $data);
@@ -92,5 +98,34 @@ class FrenchJFT extends JFT
             $result['thought'],
             $result['copyright']
         );
+    }
+
+    /**
+     * Today's date (Y-m-d) in the settings time zone, or Europe/Paris when the
+     * time zone is unset or not a valid identifier.
+     *
+     * @return string
+     */
+    protected function getDate(): string
+    {
+        $timeZone = $this->settings->timeZone;
+        $validTimeZones = \DateTimeZone::listIdentifiers(\DateTimeZone::ALL_WITH_BC);
+        if ($timeZone === null || !in_array($timeZone, $validTimeZones, true)) {
+            $timeZone = self::DEFAULT_TIME_ZONE;
+        }
+        return (new \DateTime('now', new \DateTimeZone($timeZone)))->format('Y-m-d');
+    }
+
+    /**
+     * Fetch data from the given URL with parameters
+     *
+     * @param string $url The URL to fetch from
+     * @param array $params The parameters to pass
+     * @return string The fetched data
+     * @throws \Exception If there's an error fetching the data
+     */
+    protected function fetchFromUrl(string $url, array $params = []): string
+    {
+        return HttpUtility::httpGet($url, $params);
     }
 }
